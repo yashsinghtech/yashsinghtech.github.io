@@ -27,7 +27,11 @@ The two files in `supabase/drafts/` are a temporary catalog data-model rehearsal
 
 ## Remaining work
 
-The supplied project URL is `https://yicncaleajwpikjmqvjp.supabase.co`. Its existence and contents have not been verified. The application still needs a separately completed backend, authentication, account and admin authorization, persistent orders and inventory operations, storage integration, production migrations, and real Supabase integration testing. Checkout submission and administrative operations are unavailable. No real payments or fulfilment are supported. The preview has not been deployed to GitHub Pages.
+The supplied project URL is `https://yicncaleajwpikjmqvjp.supabase.co`. A read-only catalog request reached the endpoint and returned HTTP 404 / `PGRST205` for `public.products`. The catalog is not ready. Local Vite configuration now loads both variables from `.env.local` after removing a UTF-8 BOM and filling the empty URL.
+
+Product details support an optional `image_urls` array alongside `image_url` and show related products from the catalog. These views require a populated catalog to verify end to end.
+
+The application still needs a separately completed backend, authentication, account and admin authorization, persistent orders and inventory operations, storage integration, production migrations, and real Supabase integration testing. Checkout submission and administrative operations are unavailable. No real payments or fulfilment are supported. The preview has not been deployed to GitHub Pages.
 
 ## Photography
 

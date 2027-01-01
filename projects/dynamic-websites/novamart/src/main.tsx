@@ -4,6 +4,7 @@ import { HashRouter, Link, NavLink, Route, Routes, useNavigate, useParams, useSe
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Compass, Headphones, LayoutGrid, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react'
 import { CartProvider, useCart } from './cart'
 import { Checkout } from './Checkout'
+import { ProductGallery } from './ProductGallery'
 import { getCategories, getProduct, getProducts, imageUrl, money, type Category, type Product, type ProductFilters } from './data'
 import './style.css'
 
@@ -162,12 +163,36 @@ function ProductDetail() {
   }, [slug, attempt])
   return <section className="section"><Link className="inline-link" to="/shop"><ArrowLeft size={17}/> Back to shop</Link>
     <AsyncState loading={loading} error={error} retry={() => setAttempt(n => n + 1)}>
-      {product ? <div className="detail"><div className="detail-photo">{product.image_url ? <img src={imageUrl(product.image_url)} alt={product.name}/> : 'No image'}</div>
+      {product ? <><div className="detail"><ProductGallery key={product.id} product={product}/>
         <div><div className="eyebrow">DEMONSTRATION PRODUCT</div><h1>{product.name}</h1><h2>{money(product.price_paise)}</h2><p>{product.description}</p><p>Available stock: {product.stock_quantity}</p>
           <div className="quantity"><button aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(n => n - 1)}><Minus size={16}/></button>{quantity}<button aria-label="Increase quantity" disabled={quantity >= product.stock_quantity} onClick={() => setQuantity(n => n + 1)}><Plus size={16}/></button></div>
-          <button className="primary" disabled={!product.stock_quantity} onClick={() => setAdded(add(product, quantity))}>{added ? 'Added to cart' : 'Add to cart'} <ShoppingBag size={18}/></button></div></div> : <p className="empty">Product not found.</p>}
+          <button className="primary" disabled={!product.stock_quantity} onClick={() => setAdded(add(product, quantity))}>{added ? 'Added to cart' : 'Add to cart'} <ShoppingBag size={18}/></button></div></div>
+        <RelatedProducts key={product.id} product={product}/></> : <p className="empty">Product not found.</p>}
     </AsyncState>
   </section>
+}
+function RelatedProducts({ product }: { product: Product }) {
+  const [items, setItems] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let active = true
+    setLoading(true); setError('')
+    getProducts({ search: '', category: product.category_id, min: 0, max: 0, stock: false, sort: 'new', page: 1 })
+      .then(result => { if (active) setItems(result.items.filter(item => item.id !== product.id).slice(0, 4)) })
+      .catch(e => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [product.id, product.category_id, attempt])
+  return <div className="related-products">
+    <div className="section-heading"><div><div className="eyebrow">CONTINUE EXPLORING</div><h2>Related products</h2></div>
+      <Link className="inline-link" to={`/shop?category=${encodeURIComponent(product.category_id)}`}>View category <ArrowRight size={17}/></Link>
+    </div>
+    <AsyncState loading={loading} error={error} retry={() => setAttempt(n => n + 1)}>
+      {items.length ? <div className="product-grid">{items.map(item => <ProductCard key={item.id} product={item}/>)}</div>
+        : <p className="empty">No related products are available.</p>}
+    </AsyncState>
+  </div>
 }
 function Cart() {
   const { lines, update, remove, subtotal } = useCart()

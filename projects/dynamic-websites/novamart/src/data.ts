@@ -5,6 +5,7 @@ export type Product = {
   id: string; category_id: string; name: string; slug: string; description: string
   price_paise: number; compare_at_price_paise: number | null
   stock_quantity: number; image_url: string | null; is_active: boolean; created_at: string
+  image_urls?: string[] | null
 }
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -40,6 +41,11 @@ export async function getProduct(slug: string): Promise<Product | null> {
 export function imageUrl(value: string | null): string | undefined {
   if (!value) return undefined
   return value.startsWith('https://') ? value : `${import.meta.env.BASE_URL}images/${value.replace(/^\/+/, '')}`
+}
+export function productImages(product: Pick<Product, 'image_url' | 'image_urls'>): string[] {
+  const sources = [product.image_url, ...(Array.isArray(product.image_urls) ? product.image_urls : [])]
+  return [...new Set(sources.filter((value): value is string => typeof value === 'string' && value.trim().length > 0))]
+    .map(value => imageUrl(value)!).filter(Boolean)
 }
 export const money = (paise: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100)
 export const clampQuantity = (quantity: number, stock: number) => Math.max(0, Math.min(Math.floor(quantity), stock))
