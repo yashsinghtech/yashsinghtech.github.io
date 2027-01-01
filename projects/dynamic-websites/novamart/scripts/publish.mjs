@@ -1,9 +1,21 @@
-import { readFile, writeFile, mkdir, cp } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises'
 
-// Keep the generated entry at the portfolio's requested GitHub Pages path.
-const base = '/projects/dynamic-websites/novamart/'
-await mkdir('bundles', { recursive: true })
-await cp('dist/assets', 'bundles', { recursive: true })
-const html = (await readFile('dist/app.html', 'utf8')).replaceAll(base + 'assets/', base + 'bundles/')
-await writeFile('index.html', html)
+const base = process.env.VITE_BASE_PATH || '/projects/dynamic-websites/novamart/'
+
+// Copy static assets and SEO files into dist/ so dist/ works directly on Vercel/Netlify
+await cp('images', 'dist/images', { recursive: true })
+await cp('fonts', 'dist/fonts', { recursive: true })
+await cp('mark.svg', 'dist/mark.svg')
+await cp('robots.txt', 'dist/robots.txt')
+await cp('sitemap.xml', 'dist/sitemap.xml')
+await cp('dist/app.html', 'dist/index.html')
+await writeFile('dist/_redirects', '/* /index.html 200\n', 'utf8')
+
+if (base === '/projects/dynamic-websites/novamart/') {
+  // Also keep the portfolio GitHub Pages subpath entry in sync
+  await rm('bundles', { recursive: true, force: true })
+  await mkdir('bundles', { recursive: true })
+  await cp('dist/assets', 'bundles', { recursive: true })
+  const html = (await readFile('dist/app.html', 'utf8')).replaceAll(base + 'assets/', base + 'bundles/')
+  await writeFile('index.html', html)
+}
