@@ -1,6 +1,7 @@
 // Database adapters. The server must enforce access and integrity for every operation.
 // No adapter substitutes local records when a request fails.
 import { database, type Category, type Product } from './data'
+import { categorySchema, categoryUpdateSchema, parseFields, productCreateSchema, productUpdateSchema } from './catalog-validation'
 
 type Query = PromiseLike<{ data: unknown; error: { message: string } | null }>
 function client() {
@@ -44,15 +45,15 @@ export const profiles = {
 }
 export const catalog = {
   createProduct: (fields: ProductWrite & { sku: string }) =>
-    readResult<Product>(client().from('products').insert(fields).select('*').single()),
+    readResult<Product>(client().from('products').insert(parseFields(productCreateSchema, fields)).select('*').single()),
   updateProduct: (id: string, fields: Partial<ProductWrite>) =>
-    readResult<Product>(client().from('products').update(fields).eq('id', id).select('*').single()),
+    readResult<Product>(client().from('products').update(parseFields(productUpdateSchema, fields)).eq('id', id).select('*').single()),
   deleteProduct: (id: string) =>
     deleteOne(client().from('products').delete().eq('id', id).select('id')),
   createCategory: (fields: CategoryWrite) =>
-    readResult<Category>(client().from('categories').insert(fields).select('*').single()),
+    readResult<Category>(client().from('categories').insert(parseFields(categorySchema, fields)).select('*').single()),
   updateCategory: (id: string, fields: Partial<CategoryWrite>) =>
-    readResult<Category>(client().from('categories').update(fields).eq('id', id).select('*').single()),
+    readResult<Category>(client().from('categories').update(parseFields(categoryUpdateSchema, fields)).eq('id', id).select('*').single()),
   deleteCategory: (id: string) =>
     deleteOne(client().from('categories').delete().eq('id', id).select('id')),
 }
