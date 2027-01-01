@@ -1,0 +1,32 @@
+@font-face{font-family:DM;src:url("projects/static-websites/the-saffron-table/assets/dm-sans.ttf");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Playfair;src:url("projects/static-websites/the-saffron-table/assets/playfair-italic.ttf");font-style:italic;font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#151c20;color:#f6eee4;font-family:DM,Arial,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+a:hover{color:#ffb565}
+a:focus-visible{outline:3px solid #ffb565;outline-offset:4px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px clamp(20px,6vw,90px);border-bottom:1px solid #ffffff20}
+.wordmark{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+.wordmark span{background:#ffac62;color:#171e21;border-radius:12px;padding:8px;font-size:16px}
+nav{display:flex;gap:clamp(12px,3vw,32px);font-size:14px;font-weight:600}
+.intro,.projects{padding:clamp(38px,7vw,100px) clamp(20px,6vw,90px);max-width:1600px;margin:auto}
+.intro{border-bottom:1px solid #ffffff20}
+.kicker{font-size:11px;letter-spacing:.17em;font-weight:800;color:#ffb565}
+h1,h2,h3{line-height:1.12;margin:0}
+h1{font-size:clamp(48px,8vw,112px);letter-spacing:-.06em}
+h1 em{font-family:Playfair,Georgia,serif;font-weight:500;color:#ffb565}
+.intro>p:not(.kicker){font-size:clamp(17px,2vw,23px);color:#c8c9c3;max-width:640px}
+.jump{display:inline-block;background:#ffac62;color:#171e21;border-radius:30px;padding:11px 19px;font-weight:800;font-size:14px}
+.jump:hover{background:#ffcb93;color:#171e21}
+h2{font-size:clamp(32px,4vw,58px);letter-spacing:-.04em;margin-bottom:26px}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.project-card{border:1px solid #ffffff25;border-radius:20px;overflow:hidden;background:#20292d;max-width:680px}
+.cover img{width:100%;aspect-ratio:1.65;object-fit:cover;display:block}
+.card-content{padding:clamp(20px,3vw,38px)}
+h3{font-size:clamp(25px,3vw,38px);letter-spacing:-.035em}
+.card-content>p:not(.kicker){color:#c8c9c3}
+.card-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-weight:700;font-size:14px}
+footer{padding:20px clamp(20px,6vw,90px);border-top:1px solid #ffffff20;color:#c8c9c3;font-size:13px}
+@media(max-width:560px){.site-header{align-items:flex-start;flex-direction:column}.wordmark{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
