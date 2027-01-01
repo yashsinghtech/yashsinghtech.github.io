@@ -25,6 +25,8 @@ For a future GitHub Pages build, supply `VITE_SUPABASE_URL` and `VITE_SUPABASE_P
 
 The two files in `supabase/drafts/` are a temporary catalog data-model rehearsal. Run them together in one PostgreSQL session to examine the model and repeatable sample data. The final rollback discards the temporary tables. They are deliberately not production migrations.
 
+`supabase/seed.sql` contains the 24 fictional products and six categories for a future production catalog. It preserves existing rows with matching slugs. It requires the completed catalog schema and has not been applied remotely.
+
 ## Remaining work
 
 The supplied project URL is `https://yicncaleajwpikjmqvjp.supabase.co`. A read-only catalog request reached the endpoint and returned HTTP 404 / `PGRST205` for `public.products`. The catalog is not ready. Local Vite configuration now loads both variables from `.env.local` after removing a UTF-8 BOM and filling the empty URL.
