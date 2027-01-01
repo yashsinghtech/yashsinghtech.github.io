@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Compass, Headphones, LayoutGrid, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react'
 import { CartProvider, useCart } from './cart'
+import { Checkout } from './Checkout'
 import { getCategories, getProduct, getProducts, imageUrl, money, type Category, type Product, type ProductFilters } from './data'
 import './style.css'
 
@@ -92,7 +93,7 @@ function ProductCard({ product }: { product: Product }) {
     <div className="product-body"><div className="product-meta">DEMO PRODUCT · {product.stock_quantity > 0 ? 'IN STOCK' : 'SOLD OUT'}</div>
       <Link to={`/product/${encodeURIComponent(product.slug)}`}><h3>{product.name}</h3></Link>
       <div className="price-row"><strong>{money(product.price_paise)}</strong>{product.compare_at_price_paise && product.compare_at_price_paise > product.price_paise ? <del>{money(product.compare_at_price_paise)}</del> : null}</div>
-      <button className="primary small" disabled={!product.stock_quantity} onClick={() => { add(product, 1); setAdded(true) }}>{added ? <><Check size={16}/> Added</> : <><Plus size={16}/> Add to cart</>}</button>
+      <button className="primary small" disabled={!product.stock_quantity} onClick={() => setAdded(add(product, 1))}>{added ? <><Check size={16}/> Added</> : <><Plus size={16}/> Add to cart</>}</button>
     </div>
   </article>
 }
@@ -164,7 +165,7 @@ function ProductDetail() {
       {product ? <div className="detail"><div className="detail-photo">{product.image_url ? <img src={imageUrl(product.image_url)} alt={product.name}/> : 'No image'}</div>
         <div><div className="eyebrow">DEMONSTRATION PRODUCT</div><h1>{product.name}</h1><h2>{money(product.price_paise)}</h2><p>{product.description}</p><p>Available stock: {product.stock_quantity}</p>
           <div className="quantity"><button aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity(n => n - 1)}><Minus size={16}/></button>{quantity}<button aria-label="Increase quantity" disabled={quantity >= product.stock_quantity} onClick={() => setQuantity(n => n + 1)}><Plus size={16}/></button></div>
-          <button className="primary" disabled={!product.stock_quantity} onClick={() => { add(product, quantity); setAdded(true) }}>{added ? 'Added to cart' : 'Add to cart'} <ShoppingBag size={18}/></button></div></div> : <p className="empty">Product not found.</p>}
+          <button className="primary" disabled={!product.stock_quantity} onClick={() => setAdded(add(product, quantity))}>{added ? 'Added to cart' : 'Add to cart'} <ShoppingBag size={18}/></button></div></div> : <p className="empty">Product not found.</p>}
     </AsyncState>
   </section>
 }
@@ -175,7 +176,7 @@ function Cart() {
       {product.image_url && <img src={imageUrl(product.image_url)} alt=""/>}<div><Link to={`/product/${product.slug}`}><h3>{product.name}</h3></Link><p>{money(product.price_paise)}</p></div>
       <div className="quantity"><button aria-label="Decrease quantity" onClick={() => update(product.id, quantity - 1)}><Minus size={16}/></button>{quantity}<button aria-label="Increase quantity" disabled={quantity >= product.stock_quantity} onClick={() => update(product.id, quantity + 1)}><Plus size={16}/></button></div>
       <button className="remove" aria-label={`Remove ${product.name}`} onClick={() => { if (window.confirm('Remove this item from your cart?')) remove(product.id) }}><Trash2 size={18}/></button>
-    </article>)}</div><div className="cart-summary"><strong>Estimated subtotal {money(subtotal)}</strong><p>Prices and stock require verification before any demo order.</p><Link className="secondary" to="/shop">Continue shopping <ArrowRight size={16}/></Link></div></>
+    </article>)}</div><div className="cart-summary"><strong>Estimated subtotal {money(subtotal)}</strong><p>Prices and stock require verification before any demo order.</p><div className="hero-actions"><Link className="primary" to="/checkout">Review demo checkout <ArrowRight size={16}/></Link><Link className="secondary" to="/shop">Continue shopping</Link></div></div></>
       : <div className="empty"><ShoppingBag size={30}/><h3>Your cart is empty</h3><Link className="primary" to="/shop">Browse products <ArrowRight size={17}/></Link></div>}
   </section>
 }
@@ -184,6 +185,7 @@ function App() {
     <Route path="/" element={<><Hero/><Categories/><ProductList featured/></>}/>
     <Route path="/shop" element={<ProductList/>}/><Route path="/categories" element={<Categories/>}/>
     <Route path="/product/:slug" element={<ProductDetail/>}/><Route path="/cart" element={<Cart/>}/>
+    <Route path="/checkout" element={<Checkout/>}/>
     <Route path="*" element={<section className="section"><h2>Page not found</h2><Link className="primary" to="/">Return home</Link></section>}/>
   </Routes></main><footer><Brand/><p>Fictional demonstration · No real payments or fulfilment.</p><span>© YASH SINGH TECH</span></footer></CartProvider></HashRouter>
 }

@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { clampQuantity, type Product } from './data'
+import { addCartLine, cartTotals, type CartLine } from './commerce'
 
-type Line = { product: Product; quantity: number }
+type Line = CartLine
 type CartState = {
   lines: Line[]; count: number; subtotal: number
-  add: (product: Product, quantity: number) => void
+  add: (product: Product, quantity: number) => boolean
   update: (id: string, quantity: number) => void
   remove: (id: string) => void
 }
@@ -22,22 +23,30 @@ function readCart(): Line[] {
 }
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<Line[]>(readCart)
+  const [notice, setNotice] = useState('')
   useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(lines)) } catch { /* Storage may be unavailable. */ } }, [lines])
-  const add = (product: Product, quantity: number) => setLines(current => {
-    const existing = current.find(line => line.product.id === product.id)
-    const next = clampQuantity((existing?.quantity ?? 0) + quantity, product.stock_quantity)
-    if (!next) return current
-    return existing ? current.map(line => line.product.id === product.id ? { product, quantity: next } : line)
-      : [...current, { product, quantity: next }]
-  })
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 3000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+  const add = (product: Product, quantity: number) => {
+    const existing = lines.find(line => line.product.id === product.id)?.quantity ?? 0
+    if (!Number.isSafeInteger(quantity) || quantity <= 0 || existing >= product.stock_quantity) {
+      setNotice('Available stock limit reached.')
+      return false
+    }
+    setLines(current => addCartLine(current, product, quantity))
+    setNotice('Added to your cart.')
+    return true
+  }
   const update = (id: string, quantity: number) => setLines(current => current.map(line =>
     line.product.id === id ? { ...line, quantity: clampQuantity(quantity, line.product.stock_quantity) } : line
   ).filter(line => line.quantity > 0))
   const remove = (id: string) => setLines(current => current.filter(line => line.product.id !== id))
-  return <CartContext.Provider value={{ lines, add, update, remove,
-    count: lines.reduce((n, l) => n + l.quantity, 0),
-    subtotal: lines.reduce((n, l) => n + l.quantity * l.product.price_paise, 0),
-  }}>{children}</CartContext.Provider>
+  return <CartContext.Provider value={{ lines, add, update, remove, ...cartTotals(lines) }}>
+    {children}<div className="toast-region" role="status" aria-live="polite">{notice && <div className="toast">{notice}</div>}</div>
+  </CartContext.Provider>
 }
 export function useCart() {
   const cart = useContext(CartContext)

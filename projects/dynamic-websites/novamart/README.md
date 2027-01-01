@@ -11,7 +11,9 @@ Install Node.js 22.12 or newer, then run:
     npm test
     npm run build
 
-The build writes the static entry to `index.html` and compiled assets to `bundles/` for the portfolio subdirectory. Hash routing supports refreshing routes on GitHub Pages. Rebuild after changing source or build configuration.
+Open `http://localhost:5173/projects/dynamic-websites/novamart/app.html` during development for the Vite source entry and hot reload. The build writes the static entry to `index.html` and compiled assets to `bundles/` for the portfolio subdirectory. Hash routing supports refreshing routes on GitHub Pages. Rebuild after changing source or build configuration.
+
+The cart includes stock-limited quantities, estimated totals and notifications. The demo checkout can validate and review fictional delivery details locally. It does not submit orders or store those details.
 
 ## Database configuration
 
@@ -25,7 +27,7 @@ The two files in `supabase/drafts/` are a temporary catalog data-model rehearsal
 
 ## Remaining work
 
-The application still needs a separately completed backend, authentication, account and admin authorization, persistent orders and inventory operations, storage integration, production migrations, and real Supabase integration testing. Checkout and administrative operations are unavailable. No real payments or fulfilment are supported. The preview has not been deployed to GitHub Pages.
+The supplied project URL is `https://yicncaleajwpikjmqvjp.supabase.co`. Its existence and contents have not been verified. The application still needs a separately completed backend, authentication, account and admin authorization, persistent orders and inventory operations, storage integration, production migrations, and real Supabase integration testing. Checkout submission and administrative operations are unavailable. No real payments or fulfilment are supported. The preview has not been deployed to GitHub Pages.
 
 ## Photography
 
