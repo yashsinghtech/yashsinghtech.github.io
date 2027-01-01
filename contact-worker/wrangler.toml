@@ -1,0 +1,14 @@
+name = "yashsinghtech-contact"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-17"
+
+[vars]
+ALLOWED_ORIGIN = "https://yashsinghtech.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-contacts"
+database_id = "ce03e8c0-c283-46c8-a03f-fc93b989157c"
+
+# Never store CONTACT_TO_EMAIL, RESEND_API_KEY, BREVO_API_KEY, EMAIL_FROM, or RATE_LIMIT_SALT here.
+# Set secrets via: npx wrangler pages secret put <NAME> --project-name yashsinghtech-contact
