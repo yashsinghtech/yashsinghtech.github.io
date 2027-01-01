@@ -1,9 +1,5 @@
 const CONTACT_API_URL = 'https://yashsinghtech-contact.pages.dev/api/contact';
 
-const SOCIAL_CONFIG = {
-  instagramUrl: '',
-};
-
 (function initPortfolio() {
   const header = document.getElementById('site-header');
   const menuBtn = document.getElementById('menu-toggle');
@@ -46,7 +42,7 @@ const SOCIAL_CONFIG = {
     });
   }
 
-  // Scroll-triggered reveals (fallback to immediate visible when IntersectionObserver unavailable)
+  // Scroll-triggered reveal animations
   const revealNodes = Array.from(document.querySelectorAll('.reveal'));
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver(
@@ -58,14 +54,14 @@ const SOCIAL_CONFIG = {
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
     );
     revealNodes.forEach((el) => revealObserver.observe(el));
   } else {
     revealNodes.forEach((el) => el.classList.add('is-visible'));
   }
 
-  // Active nav link highlighting
+  // Active nav highlighting on scroll
   if (navLinks && 'IntersectionObserver' in window) {
     const navAnchors = Array.from(navLinks.querySelectorAll('a[href^="#"]'));
     const sections = navAnchors
@@ -87,38 +83,41 @@ const SOCIAL_CONFIG = {
     sections.forEach((sec) => sectionObserver.observe(sec));
   }
 
-  // Instagram placeholder configuration handler
-  const instaNote = document.getElementById('instagram-config-note');
-  document.querySelectorAll('[data-social="instagram"]').forEach((node) => {
-    if (SOCIAL_CONFIG.instagramUrl) {
-      node.setAttribute('href', SOCIAL_CONFIG.instagramUrl);
-      node.setAttribute('target', '_blank');
-      node.setAttribute('rel', 'noopener noreferrer');
-      node.classList.remove('social-link--placeholder');
-      node.setAttribute('aria-label', 'Yash Singh on Instagram');
-      if (instaNote) instaNote.hidden = true;
-    } else {
-      node.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (instaNote) {
-          instaNote.hidden = false;
-          instaNote.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      });
-    }
-  });
+  // Lightweight interactive 3D card tilt + specular highlight on pointer devices
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer =
+    window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  // BoardKing placeholder link handler (explicitly prevents dead anchor jump)
-  document.querySelectorAll('[data-placeholder="boardking-play-url"]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const note = document.getElementById('boardking-url-note');
-      if (note) {
-        note.setAttribute('tabindex', '-1');
-        note.focus();
-      }
+  if (!prefersReduced && finePointer) {
+    document.querySelectorAll('.card-3d').forEach((card) => {
+      let rafId = 0;
+
+      const updateTilt = (clientX, clientY) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const xRatio = (clientX - rect.left) / rect.width;
+        const yRatio = (clientY - rect.top) / rect.height;
+        const ry = (xRatio - 0.5) * 7.5;
+        const rx = (0.5 - yRatio) * 7.5;
+        card.style.setProperty('--mx', `${(xRatio * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(yRatio * 100).toFixed(1)}%`);
+        card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      };
+
+      card.addEventListener('mousemove', (e) => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => updateTilt(e.clientX, e.clientY));
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
     });
-  });
+  }
 
   // Certificate lightbox modal
   const lightbox = document.getElementById('cert-lightbox');
@@ -237,7 +236,7 @@ const SOCIAL_CONFIG = {
 
       inFlight = true;
       submitBtn.disabled = true;
-      const originalText = submitBtn.innerHTML;
+      const originalHtml = submitBtn.innerHTML;
       submitBtn.textContent = 'Sending Message...';
 
       try {
@@ -257,21 +256,21 @@ const SOCIAL_CONFIG = {
         if (res.ok && payload.ok && payload.delivered) {
           lastSubmittedSignature = signature;
           form.reset();
-          showStatus('ok', payload.message || 'Thank you! Your message has been delivered.');
+          showStatus('ok', payload.message || 'Thank you! Your message has been sent successfully.');
         } else if (res.status === 503 && payload.code === 'EMAIL_PROVIDER_NOT_CONFIGURED') {
           showStatus(
             'warn',
-            'Your message was validated by the Cloudflare contact endpoint, but server-side email delivery credentials are still pending configuration.',
+            'Your message could not be delivered yet because server email delivery has not been activated.',
           );
         } else {
           showStatus('err', payload.message || 'Unable to send your message right now. Please try again later.');
         }
       } catch {
-        showStatus('err', 'Network error while reaching the contact endpoint. Please check your connection and try again.');
+        showStatus('err', 'Unable to reach the contact service right now. Please try again shortly.');
       } finally {
         inFlight = false;
         submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
+        submitBtn.innerHTML = originalHtml;
       }
     });
   }

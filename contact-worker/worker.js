@@ -206,6 +206,7 @@ export default {
         JSON.stringify({
           ok: true,
           emailConfigured: hasRecipient && provider !== 'none',
+          dbConfigured: Boolean(env.DB),
           provider,
         }),
         { status: 200, headers },

@@ -57,6 +57,17 @@ test('POST /api/contact returns 503 honestly when email provider secrets are mis
   assert.equal(body.code, 'EMAIL_PROVIDER_NOT_CONFIGURED');
 });
 
+test('GET /api/health reports DB and provider state without exposing destination email', async () => {
+  const req = new Request('https://example.workers.dev/api/health', { method: 'GET' });
+  const res = await worker.fetch(req, { CONTACT_TO_EMAIL: 'secret@example.com' });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.emailConfigured, false);
+  assert.equal(body.dbConfigured, false);
+  assert.equal(JSON.stringify(body).includes('secret@example.com'), false);
+});
+
 test('POST /api/contact sends through configured provider without leaking recipient email', async () => {
   const originalFetch = globalThis.fetch;
   let capturedBody = null;
